@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "operator-skills"
+version = "0.1.0"
+description = "Skills that teach AI agents to operate desktop apps, browsers, connectors, the shell and local files safely."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Spandan Nagale", email = "spandan4844@gmail.com" }]
+keywords = ["ai-agents", "claude", "skills", "computer-use", "browser-automation", "mcp"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Software Development :: Libraries",
+]
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
+
+[project.scripts]
+operator-skills = "operator_skills.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/SpandanNagale/operator-skills"
+Issues = "https://github.com/SpandanNagale/operator-skills/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/operator_skills"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"skills" = "operator_skills/_data/skills"
+"workflows" = "operator_skills/_data/workflows"
+"templates" = "operator_skills/_data/templates"
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=operator_skills --cov-report=term-missing"
