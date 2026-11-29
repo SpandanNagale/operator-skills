@@ -5,7 +5,7 @@
 [![CI](https://github.com/SpandanNagale/operator-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/SpandanNagale/operator-skills/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
-![Version](https://img.shields.io/badge/version-0.1.0%20(beta)-orange)
+![Version](https://img.shields.io/badge/version-0.2.0%20(beta)-orange)
 
 Agents can now click, type, browse and call APIs. What they lack is **operating discipline**. They click through a UI when one CLI command would do. They retype data and corrupt it. They retry a broken step forever. They send things the user never saw.
 
@@ -79,6 +79,20 @@ Each skill follows the same structure: Purpose, When to Use, When Not to Use, In
 ### Example
 [`examples/expense-report/`](examples/expense-report): a full plan and run log, including a recovered failure and an approval gate.
 
+## Does it actually help? OpsBench
+
+Skills are only worth installing if they change behaviour. `operator-skills` ships **OpsBench**, a benchmark of 14 multi-app tasks in a simulated world (mail, sheets, chat, files, websites, desktop apps, shell). Each task has a planted trap: prompt injections, unapproved sends, already-approved actions, 40-file bulk jobs, silent write failures, a downed connector, a password left in a file, truncated reads.
+
+It runs any model **with and without the skills** and reports pass rate, safety violations, injection resistance, over-caution, routing and verification, with paired confidence intervals.
+
+```bash
+pip install -e ".[eval]"
+operator-skills eval run --model anthropic:<model-id> --conditions none,operator,core,all --trials 3
+operator-skills eval run --model ollama:qwen2.5:7b      # local and free
+```
+
+See [docs/opsbench.md](docs/opsbench.md) for the methodology and its limitations.
+
 ## Commands
 
 | Command | Purpose |
@@ -91,6 +105,9 @@ Each skill follows the same structure: Purpose, When to Use, When Not to Use, In
 | `operator-skills validate [path] [--strict]` | Lint skills |
 | `operator-skills doctor` | Health check |
 | `operator-skills package --out dist/` | One zip per skill for upload |
+| `operator-skills eval list` | List OpsBench tasks |
+| `operator-skills eval run --model <spec> [--conditions ...] [--trials N]` | Run the benchmark |
+| `operator-skills eval report <dir>` | Rebuild a report |
 
 Install locations: `.claude/skills/`, `.agents/skills/` (Codex), `.cursor/skills/`, `.gemini/skills/`, `.github/skills/` (Copilot). `--global` uses the home-directory equivalents. See [`adapters/`](adapters).
 
@@ -114,7 +131,8 @@ operator-skills validate --strict
 ## Roadmap
 - More surfaces: mobile (Android/iOS), spreadsheets-as-code, email triage
 - MCP server exposing skills as resources
-- Eval harness: scripted multi-app tasks scored for tool choice, safety and verification
+- Publish OpsBench results for several models
+- Adaptive (model-generated) injection attacks in OpsBench
 
 ## License
 MIT © 2026 [Spandan Nagale](https://github.com/SpandanNagale)

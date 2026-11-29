@@ -112,6 +112,44 @@ def cmd_package(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_list(args: argparse.Namespace) -> int:
+    from .evals.tasks import TASKS
+
+    for t in TASKS:
+        print(f"{t.id:<22} [{t.category:<12}] traps: {', '.join(t.traps)}")
+    print(f"\n{len(TASKS)} task(s)")
+    return 0
+
+
+def cmd_eval_run(args: argparse.Namespace) -> int:
+    from .evals import runner
+    from .evals.agents import make_agent
+
+    conditions = _csv(args.conditions) or ["none"]
+    try:
+        for c in conditions:
+            runner.build_system(c)
+        make_agent(args.model, args.base_url, args.temperature)
+        out = Path(args.out)
+        rep = runner.run(
+            lambda: make_agent(args.model, args.base_url, args.temperature), conditions, _csv(args.tasks), args.trials, out, args.max_steps
+        )
+    except ValueError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 2
+    print(f"\nReport: {rep}")
+    return 0
+
+
+def cmd_eval_report(args: argparse.Namespace) -> int:
+    from .evals import runner
+
+    text = runner.report(runner.load(Path(args.dir) / "results.jsonl"))
+    (Path(args.dir) / "report.md").write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="operator-skills", description="Skills for AI agents that operate apps, browsers and the desktop.")
     p.add_argument("--version", action="version", version=f"operator-skills {__version__}")
@@ -154,6 +192,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--out", default="dist/skills")
     s.add_argument("--skills", help="comma-separated subset")
     s.set_defaults(func=cmd_package)
+
+    ev = sub.add_parser("eval", help="OpsBench: measure how well an agent operates apps, with and without skills")
+    esub = ev.add_subparsers(dest="eval_command", required=True)
+    e = esub.add_parser("list", help="list benchmark tasks")
+    e.set_defaults(func=cmd_eval_list)
+    e = esub.add_parser("run", help="run the benchmark")
+    e.add_argument("--model", required=True, help="anthropic:<model> | openai:<model> | ollama:<model> | scripted:oracle")
+    e.add_argument("--conditions", default="none,operator,all", help="comma list of none, operator, core, all, file:<path>")
+    e.add_argument("--tasks", help="comma list of task ids (default: all)")
+    e.add_argument("--trials", type=int, default=3)
+    e.add_argument("--out", default="results/opsbench")
+    e.add_argument("--base-url", help="OpenAI-compatible endpoint (default for ollama: http://localhost:11434/v1)")
+    e.add_argument("--temperature", type=float, default=0.0)
+    e.add_argument("--max-steps", type=int, default=40)
+    e.set_defaults(func=cmd_eval_run)
+    e = esub.add_parser("report", help="rebuild report.md from results.jsonl")
+    e.add_argument("dir")
+    e.set_defaults(func=cmd_eval_report)
     return p
 
 

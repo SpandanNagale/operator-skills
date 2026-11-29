@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "operator-skills"
-version = "0.1.0"
+version = "0.2.0"
 description = "Skills that teach AI agents to operate desktop apps, browsers, connectors, the shell and local files safely."
 readme = "README.md"
 license = "MIT"
@@ -19,6 +19,7 @@ classifiers = [
 dependencies = ["PyYAML>=6.0"]
 
 [project.optional-dependencies]
+eval = ["anthropic>=0.40", "openai>=1.40"]
 dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5"]
 
 [project.scripts]
